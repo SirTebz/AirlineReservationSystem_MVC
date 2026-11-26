@@ -3,15 +3,34 @@ using AirlineReservationSystem.Models;
 using AirlineReservationSystem.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+    ?? builder.Configuration["DATABASE_URL"]
+    ?? throw new InvalidOperationException("Set ConnectionStrings__DefaultConnection or DATABASE_URL.");
+
+if (connectionString.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+    connectionString.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+{
+    var databaseUrl = new Uri(connectionString);
+    var userInfo = databaseUrl.UserInfo.Split(':', 2);
+    connectionString = new NpgsqlConnectionStringBuilder
+    {
+        Host = databaseUrl.Host,
+        Port = databaseUrl.IsDefaultPort ? 5432 : databaseUrl.Port,
+        Database = databaseUrl.AbsolutePath.Trim('/'),
+        Username = Uri.UnescapeDataString(userInfo[0]),
+        Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
+        SslMode = databaseUrl.Query.Contains("sslmode=require", StringComparison.OrdinalIgnoreCase)
+            ? SslMode.Require : SslMode.Prefer
+    }.ConnectionString;
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -51,6 +70,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
+        await context.Database.MigrateAsync();
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
