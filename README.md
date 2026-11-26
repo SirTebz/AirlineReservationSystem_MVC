@@ -7,6 +7,19 @@ A modern, full-featured airline reservation web application built with ASP.NET C
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927?logo=microsoft-sql-server)
 
+## Deploy on Render
+
+This repository includes a Docker-based Render blueprint in `render.yaml` and a `/health` endpoint. The application currently uses EF Core's SQL Server provider, so Render needs a SQL Server-compatible database reachable from the public internet; Render's managed PostgreSQL service is not compatible with the existing SQL Server migrations.
+
+1. Push this branch to GitHub (the CI workflow verifies restore, build, and tests first).
+2. Create a managed **Azure SQL Database** (or another hosted SQL Server instance) and allow Azure services/Render outbound access in its firewall. Copy its ADO.NET SQL Server connection string.
+3. In Render, select **New → Blueprint**, connect this repository, and approve `render.yaml`. Render detects the Dockerfile; do not add a build command.
+4. In the service environment variables, set `ConnectionStrings__DefaultConnection` to the production SQL Server connection string, and keep `ASPNETCORE_ENVIRONMENT=Production`. Store the value only in Render—never in `appsettings.json`.
+5. Apply migrations from a machine with network access to the production database: `dotnet ef database update --project AirlineReservationSystem -- --environment Production`. Verify it completed before enabling user traffic.
+6. Deploy, then open `https://<render-service>.onrender.com/health`; it must return Healthy. Confirm the homepage, registration, a flight search, a booking, and the admin dashboard manually.
+
+Render web services may sleep on free plans and Azure SQL is generally a paid service. No paid resources or live deployment have been created by this change.
+
 <!-- ## 📸 Screenshots
 
 ### Home Page

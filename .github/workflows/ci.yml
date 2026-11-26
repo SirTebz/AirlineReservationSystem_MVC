@@ -1,0 +1,17 @@
+name: build-and-test
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore AirlineReservationSystem.slnx
+      - run: dotnet build AirlineReservationSystem.slnx --configuration Release --no-restore
+      - run: dotnet test AirlineReservationSystem.slnx --configuration Release --no-build

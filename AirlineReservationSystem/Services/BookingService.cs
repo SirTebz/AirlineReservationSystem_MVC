@@ -18,10 +18,10 @@ namespace AirlineReservationSystem.Services
         public async Task<Booking?> CreateBookingAsync(int flightId, int seatId, string userId, 
             string passengerName, string passengerEmail, string passengerPhone)
         {
-            using var transaction = await _context.Database.BeginTransactionAsync();
+            using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
             try
             {
-                // Check if seat is available
+                // Serializable isolation makes the availability check and state change one atomic reservation.
                 var seat = await _context.Seats
                     .FirstOrDefaultAsync(s => s.SeatId == seatId && s.FlightId == flightId);
                 
@@ -33,7 +33,7 @@ namespace AirlineReservationSystem.Services
                 
                 // Get flight details
                 var flight = await _context.Flights.FindAsync(flightId);
-                if (flight == null)
+                if (flight == null || !flight.IsActive || flight.DepartureTime <= DateTime.UtcNow)
                 {
                     _logger.LogWarning("Flight {FlightId} not found", flightId);
                     return null;
@@ -48,7 +48,7 @@ namespace AirlineReservationSystem.Services
                     UserId = userId,
                     FlightId = flightId,
                     SeatId = seatId,
-                    BookingDate = DateTime.Now,
+                    BookingDate = DateTime.UtcNow,
                     Status = "Confirmed",
                     BookingReference = GenerateBookingReference(),
                     TotalPrice = flight.Price,
@@ -151,14 +151,14 @@ namespace AirlineReservationSystem.Services
         
         public async Task<bool> CancelBookingAsync(int bookingId)
         {
-            using var transaction = await _context.Database.BeginTransactionAsync();
+            using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
             try
             {
                 var booking = await _context.Bookings
                     .Include(b => b.Seat)
                     .FirstOrDefaultAsync(b => b.BookingId == bookingId);
                 
-                if (booking == null)
+                if (booking == null || booking.Status == "Cancelled")
                     return false;
                 
                 // Update booking status
@@ -190,7 +190,10 @@ namespace AirlineReservationSystem.Services
                 var booking = await _context.Bookings.FindAsync(bookingId);
                 if (booking == null)
                     return false;
-                
+                if (status is not ("Confirmed" or "Cancelled" or "Pending"))
+                    return false;
+                if (booking.Status == "Cancelled" && status != "Cancelled")
+                    return false;
                 booking.Status = status;
                 await _context.SaveChangesAsync();
                 return true;
@@ -204,10 +207,7 @@ namespace AirlineReservationSystem.Services
         
         public string GenerateBookingReference()
         {
-            const string chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            var random = new Random();
-            return new string(Enumerable.Repeat(chars, 8)
-                .Select(s => s[random.Next(s.Length)]).ToArray());
+            return Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(6));
         }
     }
 }

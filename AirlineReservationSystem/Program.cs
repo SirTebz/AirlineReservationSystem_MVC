@@ -28,6 +28,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => {
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddHealthChecks();
 
 // Register application services
 builder.Services.AddScoped<IFlightService, FlightService>();
@@ -75,6 +76,8 @@ else
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.MapHealthChecks("/health");
 
 app.UseRouting();
 

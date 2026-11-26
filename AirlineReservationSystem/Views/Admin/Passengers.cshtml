@@ -1,0 +1,7 @@
+@model List<ApplicationUser>
+@{ ViewData["Title"] = "Passenger Directory"; }
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4"><div><span class="eyebrow text-primary">OPERATIONS</span><h1 class="h2 mb-0">Passenger directory</h1></div><a asp-action="Dashboard" class="btn btn-outline-primary">Dashboard</a></div>
+    <form method="get" class="input-group mb-4"><input name="search" value="@Context.Request.Query["search"]" class="form-control" placeholder="Search name or email" /><button class="btn btn-primary">Search</button></form>
+    <div class="card border-0 shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Passenger</th><th>Email</th><th>Phone</th></tr></thead><tbody>@foreach (var passenger in Model) { <tr><td class="fw-semibold">@passenger.FirstName @passenger.LastName</td><td>@passenger.Email</td><td>@(passenger.PhoneNumber ?? "—")</td></tr> }</tbody></table></div></div>
+</div>

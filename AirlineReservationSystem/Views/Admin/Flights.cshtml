@@ -72,6 +72,10 @@
                                        class="btn btn-warning" title="Edit">
                                         <i class="bi bi-pencil"></i>
                                     </a>
+                                    <a asp-action="SeatInventory" asp-route-id="@flight.FlightId"
+                                       class="btn btn-primary" title="Seat inventory">
+                                        <i class="bi bi-grid-3x3-gap"></i>
+                                    </a>
                                     <button type="button" class="btn btn-danger" title="Delete"
                                             data-bs-toggle="modal"
                                             data-bs-target="#deleteModal@(flight.FlightId)">

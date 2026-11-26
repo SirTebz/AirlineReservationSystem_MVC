@@ -94,6 +94,8 @@ namespace AirlineReservationSystem.Services
         {
             try
             {
+                if (!IsValidSchedule(flight) || await _context.Flights.AnyAsync(f => f.FlightNumber == flight.FlightNumber && f.DepartureTime == flight.DepartureTime))
+                    return false;
                 _context.Flights.Add(flight);
                 await _context.SaveChangesAsync();
                 
@@ -113,7 +115,20 @@ namespace AirlineReservationSystem.Services
         {
             try
             {
-                _context.Flights.Update(flight);
+                if (!IsValidSchedule(flight)) return false;
+                var existing = await _context.Flights.Include(f => f.Bookings).FirstOrDefaultAsync(f => f.FlightId == flight.FlightId);
+                if (existing == null) return false;
+                if (existing.Bookings.Any(b => b.Status == "Confirmed") && flight.TotalSeats < existing.TotalSeats) return false;
+                existing.FlightNumber = flight.FlightNumber;
+                existing.Origin = flight.Origin;
+                existing.Destination = flight.Destination;
+                existing.DepartureTime = flight.DepartureTime;
+                existing.ArrivalTime = flight.ArrivalTime;
+                existing.Price = flight.Price;
+                existing.TotalSeats = flight.TotalSeats;
+                existing.AircraftType = flight.AircraftType;
+                existing.Description = flight.Description;
+                existing.IsActive = flight.IsActive;
                 await _context.SaveChangesAsync();
                 return true;
             }
@@ -234,5 +249,11 @@ namespace AirlineReservationSystem.Services
             _context.Seats.AddRange(seats.Take(flight.TotalSeats));
             await _context.SaveChangesAsync();
         }
+
+        private static bool IsValidSchedule(Flight flight) =>
+            flight.TotalSeats > 0 && flight.Price > 0 &&
+            !string.IsNullOrWhiteSpace(flight.Origin) &&
+            !string.Equals(flight.Origin.Trim(), flight.Destination.Trim(), StringComparison.OrdinalIgnoreCase) &&
+            flight.ArrivalTime > flight.DepartureTime;
     }
 }

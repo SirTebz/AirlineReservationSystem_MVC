@@ -2,21 +2,33 @@
     ViewData["Title"] = "Home";
 }
 
-<div class="hero-section text-white text-center py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 400px; display: flex; align-items: center;">
-    <div class="container">
-        <h1 class="display-3 fw-bold mb-3">Welcome to SkyWings Airlines</h1>
-        <p class="lead mb-4">Discover the world with comfort and style. Book your next adventure today!</p>
-        <a asp-controller="Flights" asp-action="Index" class="btn btn-light btn-lg px-5">
-            <i class="bi bi-search"></i> Search Flights
-        </a>
+<section class="hero-section text-white py-5">
+    <div class="container hero-content">
+        <div class="row align-items-center min-vh-50">
+            <div class="col-lg-7">
+                <span class="eyebrow">SKYWINGS · SOUTHERN AFRICA</span>
+                <h1 class="display-2 fw-semibold mt-3">Your next horizon<br />starts here.</h1>
+                <p class="lead col-lg-9">Search, compare and reserve flights with transparent pricing and seat selection you can trust.</p>
+            </div>
+        </div>
+        <div class="search-panel shadow-lg">
+            <form asp-controller="Flights" asp-action="Search" method="post" class="row g-3 align-items-end">
+                @Html.AntiForgeryToken()
+                <div class="col-md-3"><label class="form-label">From</label><input class="form-control" name="Origin" placeholder="Johannesburg (JNB)" required /></div>
+                <div class="col-md-3"><label class="form-label">To</label><input class="form-control" name="Destination" placeholder="Cape Town (CPT)" required /></div>
+                <div class="col-md-3"><label class="form-label">Departure</label><input type="date" class="form-control" name="DepartureDate" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required /></div>
+                <div class="col-md-3 d-grid"><button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-search me-2"></i>Find flights</button></div>
+            </form>
+        </div>
     </div>
-</div>
+</section>
 
 <div class="container my-5">
     <div class="row text-center mb-5">
         <div class="col-12">
-            <h2 class="fw-bold mb-3">Why Choose SkyWings?</h2>
-            <p class="text-muted">Experience the difference with our premium services</p>
+            <span class="eyebrow text-primary">TRAVEL, SIMPLIFIED</span>
+            <h2 class="fw-bold mb-3">Book with confidence</h2>
+            <p class="text-muted">Every detail is clear before you reserve.</p>
         </div>
     </div>
 
@@ -27,8 +39,8 @@
                     <div class="feature-icon bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
                         <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
                     </div>
-                    <h4 class="card-title">On-Time Performance</h4>
-                    <p class="card-text text-muted">98% on-time arrival rate. We value your time as much as you do.</p>
+                    <h4 class="card-title">Clear schedules</h4>
+                    <p class="card-text text-muted">Compare departure, arrival and aircraft details before you book.</p>
                 </div>
             </div>
         </div>
@@ -39,8 +51,8 @@
                     <div class="feature-icon bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
                         <i class="bi bi-shield-check" style="font-size: 2rem;"></i>
                     </div>
-                    <h4 class="card-title">Safety First</h4>
-                    <p class="card-text text-muted">Industry-leading safety standards and modern aircraft fleet.</p>
+                    <h4 class="card-title">Protected bookings</h4>
+                    <p class="card-text text-muted">Your chosen seat is checked again when your reservation is confirmed.</p>
                 </div>
             </div>
         </div>
@@ -51,8 +63,8 @@
                     <div class="feature-icon bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
                         <i class="bi bi-star-fill" style="font-size: 2rem;"></i>
                     </div>
-                    <h4 class="card-title">Premium Comfort</h4>
-                    <p class="card-text text-muted">Spacious seating, in-flight entertainment, and excellent service.</p>
+                    <h4 class="card-title">Choose your seat</h4>
+                    <p class="card-text text-muted">See live seat availability and select the place that suits your trip.</p>
                 </div>
             </div>
         </div>

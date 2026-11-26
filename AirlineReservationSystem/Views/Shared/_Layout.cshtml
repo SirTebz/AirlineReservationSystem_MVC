@@ -45,6 +45,7 @@
                                     <li><a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">Dashboard</a></li>
                                     <li><a class="dropdown-item" asp-controller="Admin" asp-action="Flights">Manage Flights</a></li>
                                     <li><a class="dropdown-item" asp-controller="Admin" asp-action="Bookings">View Bookings</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Passengers">Passenger Directory</a></li>
                                 </ul>
                             </li>
                         }
@@ -126,8 +127,7 @@
                     <ul class="list-unstyled">
                         <li><a href="/" class="text-muted">Home</a></li>
                         <li><a asp-controller="Flights" asp-action="Index" class="text-muted">Search Flights</a></li>
-                        <li><a asp-controller="Home" asp-action="About" class="text-muted">About Us</a></li>
-                        <li><a asp-controller="Home" asp-action="Contact" class="text-muted">Contact</a></li>
+                        <li><a asp-controller="Bookings" asp-action="SearchByReference" class="text-muted">Manage booking</a></li>
                     </ul>
                 </div>
                 <div class="col-md-4">

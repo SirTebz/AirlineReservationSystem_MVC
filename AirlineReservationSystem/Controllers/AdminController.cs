@@ -1,5 +1,7 @@
 using AirlineReservationSystem.Models;
 using AirlineReservationSystem.Services;
+using AirlineReservationSystem.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,15 +13,18 @@ namespace AirlineReservationSystem.Controllers
         private readonly IFlightService _flightService;
         private readonly IBookingService _bookingService;
         private readonly ILogger<AdminController> _logger;
+        private readonly ApplicationDbContext _context;
 
         public AdminController(
             IFlightService flightService,
             IBookingService bookingService,
-            ILogger<AdminController> logger)
+            ILogger<AdminController> logger,
+            ApplicationDbContext context)
         {
             _flightService = flightService;
             _bookingService = bookingService;
             _logger = logger;
+            _context = context;
         }
 
         public IActionResult Index()
@@ -134,6 +139,21 @@ namespace AirlineReservationSystem.Controllers
         {
             var bookings = await _bookingService.GetAllBookingsAsync();
             return View(bookings);
+        }
+
+        public async Task<IActionResult> Passengers(string? search)
+        {
+            var query = _context.Users.AsNoTracking();
+            if (!string.IsNullOrWhiteSpace(search))
+                query = query.Where(u => (u.Email ?? string.Empty).Contains(search) || (u.FirstName ?? string.Empty).Contains(search) || (u.LastName ?? string.Empty).Contains(search));
+            return View(await query.OrderBy(u => u.LastName).ThenBy(u => u.FirstName).ToListAsync());
+        }
+
+        public async Task<IActionResult> SeatInventory(int id)
+        {
+            var flight = await _context.Flights.Include(f => f.Seats).FirstOrDefaultAsync(f => f.FlightId == id);
+            if (flight == null) return NotFound();
+            return View(flight);
         }
 
         public async Task<IActionResult> BookingDetails(int id)
